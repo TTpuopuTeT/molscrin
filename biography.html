@@ -209,15 +209,17 @@
     animation-name:revolve;
     animation-timing-function:linear;
     animation-iteration-count:infinite;
+    will-change:transform;
   }
 
   .columns-bg.paused .column-track{
     animation-play-state:paused;
   }
 
+  /* ИСПРАВЛЕНО: прокрутка 0 → -50%, половина дорожки выше экрана */
   @keyframes revolve{
-    from{ transform:translate3d(0,-50%,0); }
-    to  { transform:translate3d(0,0,0);    }
+    from{ transform:translate3d(0,0,0);    }
+    to  { transform:translate3d(0,-50%,0); }
   }
 
   .column-track span{
@@ -284,7 +286,6 @@
     filter:drop-shadow(0 0 24px rgba(90,70,255,.45));
   }
 
-  /* ================= «В РАЗРАБОТКЕ» — ПРИГЛУШЕННАЯ ================= */
   .dev-box{
     position:relative;
     display:inline-flex;
@@ -308,7 +309,6 @@
     flex-shrink:0;
   }
 
-  /* ================= ССЫЛКА «ПОКА — СМОТРЕТЬ» ================= */
   .next-link{
     margin-top:36px;
     font-size:15px;
@@ -414,7 +414,6 @@
 
 <header>
 
-  <!-- ============ ТЕКСТОВАЯ «М» ============ -->
   <a href="index.html" class="logo" aria-label="МОЛСКРИН">
     <span class="logo-letter">М</span>
   </a>
@@ -496,27 +495,48 @@
     return weak ? 4 : 6;
   }
 
-  const TITLES_PER_COLUMN = 12;
+  /* === КЛЮЧЕВОЙ ФИКС ===
+     Половина дорожки (half) должна быть ВЫШЕ экрана, иначе при
+     translateY 0 → -50% в середине цикла снизу/сверху появляется
+     пустой зазор и названия "пропадают".
+     Считаем, сколько строк нужно в одной половине, чтобы она
+     гарантированно перекрыла высоту окна, и дублируем её. */
+  const EST_ITEM_H = 44; // консервативная оценка высоты одной строки (px)
   let currentColumnCount = 0;
 
   function buildColumns(){
     const count = columnCount();
     currentColumnCount = count;
     columnsEl.innerHTML = '';
+
+    const vh = window.innerHeight || 800;
+    const minHalfItems = Math.ceil(vh / EST_ITEM_H) + 3;
+
     for(let i = 0; i < count; i++){
       const col   = document.createElement('div');
       col.className = 'column';
       const track = document.createElement('div');
       track.className = 'column-track';
-      const seq = shuffle([...TITLES]).slice(0, TITLES_PER_COLUMN);
-      seq.concat(seq).forEach(title => {
+
+      const pool = shuffle([...TITLES]);
+      const half = [];
+      for(let k = 0; k < minHalfItems; k++){
+        half.push(pool[k % pool.length]);
+      }
+
+      // Дорожка = half + half. Анимация 0 → -50% сдвигает ровно на half.
+      half.concat(half).forEach(title => {
         const s = document.createElement('span');
         s.textContent = title;
         track.appendChild(s);
       });
-      const dur = 28 + Math.random() * 24;
-      track.style.animationDuration = dur + 's';
-      track.style.animationDelay    = (-Math.random() * dur) + 's';
+
+      // Скорость оставляем визуально прежней, масштабируя длительность
+      const baseDur = 28 + Math.random() * 24;
+      const dur = baseDur * (minHalfItems / 12);
+      track.style.animationDuration = dur.toFixed(1) + 's';
+      track.style.animationDelay    = (-Math.random() * dur).toFixed(1) + 's';
+
       col.appendChild(track);
       columnsEl.appendChild(col);
     }
