@@ -34,7 +34,6 @@
     -webkit-tap-highlight-color:transparent;
   }
 
-  /* ================= ШАПКА (flex, компактная) ================= */
   header{
     position:fixed;
     top:0; left:0; right:0;
@@ -51,7 +50,6 @@
     border-bottom:1px solid rgba(120,110,255,.12);
   }
 
-  /* ================= ЛОГОТИП: ТЕКСТОВАЯ «М» ================= */
   .logo{
     display:flex;
     align-items:center;
@@ -84,7 +82,6 @@
     transform:scale(1.05);
   }
 
-  /* ================= СТРОКА ПОИСКА ================= */
   .search-wrap{
     position:relative;
     flex:0 1 460px;
@@ -122,7 +119,6 @@
     pointer-events:none;
   }
 
-  /* ================= ВЫПАДАЮЩИЕ РЕЗУЛЬТАТЫ ================= */
   .search-results{
     position:absolute;
     top:calc(100% + 10px);
@@ -234,7 +230,6 @@
     font-size:14px;
   }
 
-  /* ================= НАВИГАЦИЯ ================= */
   nav.desktop-nav{
     display:flex;
     align-items:center;
@@ -267,7 +262,6 @@
   }
   nav.desktop-nav a:hover::after{ transform:scaleX(1); }
 
-  /* ================= БУРГЕР + МОБИЛЬНАЯ ЛУПА ================= */
   .header-actions{
     display:flex;
     align-items:center;
@@ -327,7 +321,6 @@
   .burger.open span:nth-child(2){ opacity:0; }
   .burger.open span:nth-child(3){ top:21px; transform:rotate(-45deg); }
 
-  /* ================= МОБИЛЬНОЕ МЕНЮ ================= */
   .mobile-menu{
     display:none;
     position:fixed;
@@ -366,7 +359,6 @@
     background:rgba(120,80,255,.12);
   }
 
-  /* ================= ГЛАВНЫЙ ЭКРАН ================= */
   .hero{
     position:relative;
     width:100%;
@@ -375,7 +367,6 @@
     overflow:hidden;
   }
 
-  /* ====== ФОН: КАК В ИСХОДНИКЕ, НЕ ТРОГАЕМ ====== */
   .columns{
     position:absolute;
     inset:0;
@@ -404,15 +395,18 @@
     animation-name:revolve;
     animation-timing-function:linear;
     animation-iteration-count:infinite;
+    will-change:transform;
   }
 
   .columns.paused .column-track{
     animation-play-state:paused;
   }
 
+  /* Прокрутка от 0 к -50% (высота ровно одной половины).
+     Половина дорожки по высоте >= экрана — поэтому пустых мест нет. */
   @keyframes revolve{
-    from{ transform:translate3d(0,-50%,0); }
-    to  { transform:translate3d(0,0,0);    }
+    from{ transform:translate3d(0,0,0);    }
+    to  { transform:translate3d(0,-50%,0); }
   }
 
   .column-track span{
@@ -499,7 +493,6 @@
     to  { opacity:1; transform:translateY(0);    }
   }
 
-  /* ================= ПЛАНШЕТ ================= */
   @media (max-width:1100px){
     header{ padding:0 20px; gap:16px; }
     nav.desktop-nav{ gap:16px; }
@@ -509,14 +502,10 @@
     .hero-desc{ font-size:15px; letter-spacing:.07em; }
   }
 
-  /* ================= МОБИЛЬНЫЙ ================= */
   @media (max-width:900px){
     :root{ --header-h: 66px; }
 
-    header{
-      gap:10px;
-      padding:0 14px;
-    }
+    header{ gap:10px; padding:0 14px; }
 
     nav.desktop-nav{ display:none; }
     .burger{ display:block; }
@@ -580,9 +569,7 @@
       line-height:1.3;
     }
 
-    .hero-content{
-      padding:calc(var(--header-h) + 8px) 12px 16px;
-    }
+    .hero-content{ padding:calc(var(--header-h) + 8px) 12px 16px; }
 
     .studio{
       font-size:clamp(28px, 9.5vw, 56px);
@@ -599,7 +586,6 @@
     }
   }
 
-  /* ================= УЗКИЙ ТЕЛЕФОН ================= */
   @media (max-width:480px){
     :root{ --header-h: 60px; }
 
@@ -624,9 +610,7 @@
       padding:10px 4px;
     }
 
-    .hero-content{
-      padding:calc(var(--header-h) + 6px) 10px 14px;
-    }
+    .hero-content{ padding:calc(var(--header-h) + 6px) 10px 14px; }
 
     .studio{
       font-size:clamp(24px, 9vw, 42px);
@@ -661,7 +645,6 @@
 <body>
 
 <header>
-
   <a href="index.html" class="logo" aria-label="МОЛСКРИН">
     <span class="logo-letter">М</span>
   </a>
@@ -675,7 +658,6 @@
         <line x1="21" y1="21" x2="16.7" y2="16.7"/>
       </svg>
     </div>
-
     <div class="search-results" id="searchResults">
       <div class="results-grid" id="resultsGrid"></div>
     </div>
@@ -698,12 +680,9 @@
     </button>
 
     <button class="burger" id="burger" aria-label="Меню" aria-expanded="false">
-      <span></span>
-      <span></span>
-      <span></span>
+      <span></span><span></span><span></span>
     </button>
   </div>
-
 </header>
 
 <div class="mobile-menu" id="mobileMenu">
@@ -715,17 +694,14 @@
 </div>
 
 <main class="hero">
-
   <div class="columns" id="columns"></div>
   <div class="hero-overlay"></div>
-
   <div class="hero-content">
     <h1 class="studio">МОЛСКРИН</h1>
     <div class="hero-desc">
       Творческое объединение людей, создающие любительское кино
     </div>
   </div>
-
 </main>
 
 <script>
@@ -792,7 +768,16 @@
     return weak ? 4 : 6;
   }
 
-  const TITLES_PER_COLUMN = 12;
+  /* === КЛЮЧЕВОЙ ФИКС ===
+     Раньше на половину дорожки брали только 12 названий (~480px),
+     а экран — 900–1100px. Анимация 0 → -50% прокручивает всю половину,
+     и в середине цикла внизу/сверху появлялся разрыв — названия "исчезали".
+
+     Теперь половина (half) строится так, чтобы её высота ГАРАНТИРОВАННО
+     была больше высоты экрана. Тогда при любом translateY(0..-50%)
+     видимая область полностью заполнена текстом — разрывов нет. */
+  const EST_ITEM_H = 44; // консервативная оценка высоты одной строки (px)
+
   let currentColumnCount = 0;
 
   function buildColumns(){
@@ -800,23 +785,41 @@
     currentColumnCount = count;
     columnsEl.innerHTML = '';
 
+    const vh = window.innerHeight || 800;
+    // Сколько строк нужно в ОДНОЙ половине, чтобы она была выше экрана (с запасом)
+    const minHalfItems = Math.ceil(vh / EST_ITEM_H) + 3;
+
     for(let i = 0; i < count; i++){
-      const col   = document.createElement('div');
+      const col = document.createElement('div');
       col.className = 'column';
 
       const track = document.createElement('div');
       track.className = 'column-track';
 
-      const seq = shuffle([...TITLES]).slice(0, TITLES_PER_COLUMN);
-      seq.concat(seq).forEach(title => {
+      // Перемешанный пул
+      const pool = shuffle([...TITLES]);
+
+      // Собираем половину нужной длины (при необходимости циклически)
+      const half = [];
+      for(let k = 0; k < minHalfItems; k++){
+        half.push(pool[k % pool.length]);
+      }
+
+      // Полная дорожка = half + half (две одинаковые половины)
+      // Анимация 0 → -50% сдвигает ровно на высоту одной половины
+      const full = half.concat(half);
+      full.forEach(title => {
         const s = document.createElement('span');
         s.textContent = title;
         track.appendChild(s);
       });
 
-      const dur = 28 + Math.random() * 24;
-      track.style.animationDuration = dur + 's';
-      track.style.animationDelay    = (-Math.random() * dur) + 's';
+      // Длительность масштабируем от исходной (~28-52с при 12 строках),
+      // чтобы визуальная скорость осталась прежней
+      const baseDur = 28 + Math.random() * 24;
+      const dur = baseDur * (minHalfItems / 12);
+      track.style.animationDuration = dur.toFixed(1) + 's';
+      track.style.animationDelay    = (-Math.random() * dur).toFixed(1) + 's';
 
       col.appendChild(track);
       columnsEl.appendChild(col);
@@ -836,15 +839,9 @@
 
   function renderResults(query){
     const q = query.trim().toLowerCase();
-
-    if(!q){
-      closeResults();
-      resultsGrid.innerHTML = '';
-      return;
-    }
+    if(!q){ closeResults(); resultsGrid.innerHTML = ''; return; }
 
     const matches = TITLES.filter(t => t.toLowerCase().includes(q));
-
     if(matches.length === 0){
       resultsGrid.innerHTML = '<div class="no-results">Ничего не найдено</div>';
       openResults();
@@ -853,7 +850,6 @@
 
     resultsGrid.innerHTML = matches.map((title, i) => {
       const data = FILM_DATA[title];
-
       if(data){
         return `
           <a href="${data.link}" class="film-card link" style="animation-delay:${Math.min(i * 18, 180)}ms">
@@ -865,28 +861,19 @@
           </a>
         `;
       }
-
       return `
         <div class="film-card disabled" style="animation-delay:${Math.min(i * 18, 180)}ms">
-          <div class="film-card-poster">
-            <span class="soon">Скоро</span>
-          </div>
+          <div class="film-card-poster"><span class="soon">Скоро</span></div>
           <div class="film-card-title">${escapeHtml(title)}</div>
         </div>
       `;
     }).join('');
-
     openResults();
   }
 
   function renderRandom(){
     const keys = shuffle([...TITLES]).filter(t => FILM_DATA[t]).slice(0, 6);
-
-    if(keys.length === 0){
-      closeResults();
-      resultsGrid.innerHTML = '';
-      return;
-    }
+    if(keys.length === 0){ closeResults(); resultsGrid.innerHTML = ''; return; }
 
     resultsGrid.innerHTML = keys.map((title, i) => {
       const data = FILM_DATA[title];
@@ -900,7 +887,6 @@
         </a>
       `;
     }).join('');
-
     openResults();
   }
 
