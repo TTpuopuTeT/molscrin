@@ -750,26 +750,15 @@
     background:rgba(255,255,255,.22);
     transform:rotate(90deg);
   }
-  .player-placeholder{
-    font-family:'Unbounded',sans-serif;
-    font-size:clamp(16px, 3vw, 26px);
-    font-weight:600;
-    letter-spacing:.18em;
-    text-transform:uppercase;
-    background:linear-gradient(135deg, var(--violet), var(--blue));
-    background-size:200% 100%;
-    -webkit-background-clip:text;
-    background-clip:text;
-    color:transparent;
-    animation:shimmer 4s ease-in-out infinite;
-  }
 
-  .modal-inner video{
+  .modal-inner video,
+  .modal-inner iframe{
     width:100%; height:100%;
     object-fit:contain;
     background:#000;
     display:block;
     border-radius:16px;
+    border:none;
   }
 
   /* ================= ЛАЙТБОКС ================= */
@@ -986,7 +975,8 @@
     .actor-name{ font-size:12px; }
 
     .modal-inner{ border-radius:12px; }
-    .modal-inner video{ border-radius:12px; }
+    .modal-inner video,
+    .modal-inner iframe{ border-radius:12px; }
     .modal-close{ width:38px; height:38px; top:10px; right:10px; }
 
     .lightbox{ padding:14px; }
@@ -1157,11 +1147,18 @@
 
 </section>
 
-<!-- ============ ПЛЕЕР ФИЛЬМА ============ -->
+<!-- ============ ПЛЕЕР ФИЛЬМА (VK Video) ============ -->
 <div class="modal" id="playerModal">
   <div class="modal-inner">
     <button class="modal-close" id="playerClose" aria-label="Закрыть">✕</button>
-    <div class="player-placeholder">Скоро</div>
+    <iframe
+      id="filmFrame"
+      src=""
+      allow="autoplay; encrypted-media; fullscreen; picture-in-picture"
+      allowfullscreen
+      frameborder="0"
+      style="width:100%; height:100%; border-radius:16px; background:#000;">
+    </iframe>
   </div>
 </div>
 
@@ -1244,6 +1241,7 @@
   const playerModal = document.getElementById('playerModal');
   const watchBtn    = document.getElementById('watchBtn');
   const playerClose = document.getElementById('playerClose');
+  const filmFrame   = document.getElementById('filmFrame');
 
   const trailerModal = document.getElementById('trailerModal');
   const trailerBtn   = document.getElementById('trailerBtn');
@@ -1328,14 +1326,18 @@
     });
   });
 
-  /* ---------- плеер фильма ---------- */
+  /* ---------- плеер фильма (VK Video) ---------- */
+  const VK_VIDEO_URL = 'https://vk.com/video_ext.php?oid=-224400021&id=456239019&hd=2';
+
   function openPlayer(){
+    filmFrame.src = VK_VIDEO_URL;
     playerModal.classList.add('open');
     document.body.style.overflow = 'hidden';
   }
   function closePlayer(){
     playerModal.classList.remove('open');
     document.body.style.overflow = '';
+    filmFrame.src = '';
   }
   watchBtn.addEventListener('click', openPlayer);
   playerClose.addEventListener('click', closePlayer);
